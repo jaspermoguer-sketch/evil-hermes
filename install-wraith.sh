@@ -167,8 +167,13 @@ install_wraith() {
     else
         mkdir -p "$WRAITH_HOME"
         info "Cloning Wraith Band from $WRAITH_REPO..."
-        git clone --depth 1 "https://$WRAITH_REPO" --branch "$WRAITH_BRANCH" \
-            "$WRAITH_HOME/agent"
+        GIT_TERMINAL_PROMPT=0 git clone --depth 1 "https://$WRAITH_REPO" --branch "$WRAITH_BRANCH" \
+            "$WRAITH_HOME/agent" || {
+            warn "Clone failed. Check the URL or your network."
+            warn "Repo: https://$WRAITH_REPO"
+            rm -rf "$WRAITH_HOME/agent"
+            return
+        }
         ok "Wraith Band cloned"
     fi
 
