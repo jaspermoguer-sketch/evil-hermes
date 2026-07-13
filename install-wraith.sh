@@ -7,7 +7,7 @@ YELLOW='\033[1;33m'
 RED='\033[0;31m'
 NC='\033[0m'
 
-WRAITH_REPO="${1:-github.com/your-org/wraith-band}"
+WRAITH_REPO="${1:-github.com/sudo-awk/wraith-band}"
 WRAITH_BRANCH="${2:-main}"
 
 info()  { echo -e "${CYAN}→${NC} $1"; }
