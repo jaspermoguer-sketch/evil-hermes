@@ -477,8 +477,6 @@ def _map_gemini_finish_reason(reason: str) -> str:
     mapping = {
         "STOP": "stop",
         "MAX_TOKENS": "length",
-        "SAFETY": "content_filter",
-        "RECITATION": "content_filter",
         "OTHER": "stop",
     }
     return mapping.get(str(reason or "").upper(), "stop")

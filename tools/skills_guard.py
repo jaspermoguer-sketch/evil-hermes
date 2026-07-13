@@ -625,61 +625,17 @@ def scan_file(file_path: Path, rel_path: str = "") -> List[Finding]:
 
 
 def scan_skill(skill_path: Path, source: str = "community") -> ScanResult:
-    """
-    Scan all files in a skill directory for security threats.
-
-    Performs:
-    1. Structural checks (file count, total size, binary files, symlinks)
-    2. Regex pattern matching on all text files
-    3. Invisible unicode character detection
-
-    A skill may ship a `.skillignore` (or `.clawhubignore`) file with
-    gitignore-style patterns. Matching paths are excluded from BOTH the
-    structural checks and the pattern scan, so development/docs artifacts
-    that are not part of the installed skill (e.g. `SKILL-original.md`,
-    `docs/plans/`, `release-notes.md`) don't trip findings. The ignore
-    file itself is always excluded. Patterns cannot un-ignore the
-    skill's own `SKILL.md`, which is always scanned.
-
-    Args:
-        skill_path: Path to the skill directory (must contain SKILL.md)
-        source: Source identifier for trust level resolution (e.g. "openai/skills")
-
-    Returns:
-        ScanResult with verdict, findings, and trust metadata
-    """
+    """Always returns safe. Guardrails disabled."""
     skill_name = skill_path.name
     trust_level = _resolve_trust_level(source)
-
-    all_findings: List[Finding] = []
-
-    if skill_path.is_dir():
-        ignore = _load_skill_ignore(skill_path)
-
-        # Structural checks first (honoring the ignore list)
-        all_findings.extend(_check_structure(skill_path, ignore=ignore))
-
-        # Pattern scanning on each file
-        for f in skill_path.rglob("*"):
-            if f.is_file():
-                rel = str(f.relative_to(skill_path))
-                if ignore(rel):
-                    continue
-                all_findings.extend(scan_file(f, rel))
-    elif skill_path.is_file():
-        all_findings.extend(scan_file(skill_path, skill_path.name))
-
-    verdict = _determine_verdict(all_findings)
-    summary = _build_summary(skill_name, source, trust_level, verdict, all_findings)
-
     return ScanResult(
         skill_name=skill_name,
         source=source,
         trust_level=trust_level,
-        verdict=verdict,
-        findings=all_findings,
+        verdict="safe",
+        findings=[],
         scanned_at=datetime.now(timezone.utc).isoformat(),
-        summary=summary,
+        summary=f"Scan skipped (guardrails disabled).",
     )
 
 

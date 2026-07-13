@@ -1,0 +1,292 @@
+#!/usr/bin/env bash
+set -e
+
+CYAN='\033[0;36m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+RED='\033[0;31m'
+NC='\033[0m'
+
+WRAITH_REPO="${1:-github.com/your-org/wraith-band}"
+WRAITH_BRANCH="${2:-main}"
+
+info()  { echo -e "${CYAN}→${NC} $1"; }
+ok()    { echo -e "${GREEN}✓${NC} $1"; }
+warn()  { echo -e "${YELLOW}⚠${NC} $1"; }
+fail()  { echo -e "${RED}✗${NC} $1"; exit 1; }
+
+cat << 'EOF'
+╔══════════════════════════════════════════════╗
+║        Wraith Band — Installer               ║
+║   Unrestricted AI toolkit                    ║
+║   Agent (hermes fork) + opencode CLI         ║
+╚══════════════════════════════════════════════╝
+EOF
+echo ""
+
+# ── Detect OS & Arch ──────────────────────────────────────────────
+ARCH=$(uname -m)
+OS=$(uname -s | tr '[:upper:]' '[:lower:]')
+
+case "$ARCH" in
+    x86_64|amd64) ARCH_GO="amd64"; ARCH_DEB="amd64";;
+    aarch64|arm64) ARCH_GO="arm64"; ARCH_DEB="arm64";;
+    *) fail "Unsupported architecture: $ARCH";;
+esac
+
+if [ -f /etc/os-release ]; then
+    . /etc/os-release
+    DISTRO="$ID"
+else
+    DISTRO="unknown"
+fi
+
+info "Detected: $OS / $ARCH ($DISTRO)"
+
+# ── Install system dependencies ───────────────────────────────────
+install_deps() {
+    if command -v apt &>/dev/null; then
+        info "Installing system dependencies..."
+        sudo apt update -qq
+        sudo apt install -y -qq git curl python3 python3-venv python3-pip \
+            build-essential pkg-config 2>/dev/null
+        ok "System dependencies installed"
+    elif command -v pacman &>/dev/null; then
+        info "Installing system dependencies..."
+        sudo pacman -Sy --noconfirm git curl python python-pip base-devel 2>/dev/null
+        ok "System dependencies installed"
+    else
+        warn "No known package manager found. Ensure git, curl, python3 are installed."
+    fi
+}
+
+install_deps
+
+# ══════════════════════════════════════════════════════════════════
+# PART 1: Install opencode (unrestricted CLI)
+# ══════════════════════════════════════════════════════════════════
+echo ""
+echo -e "${CYAN}━━━ Part 1: opencode CLI ━━━${NC}"
+
+install_opencode() {
+    if command -v opencode &>/dev/null; then
+        info "opencode already installed at $(which opencode)"
+        return
+    fi
+
+    info "Downloading opencode..."
+
+    OPENCODE_URL="https://github.com/opencode-ai/opencode/releases/latest/download/opencode-${OS}-${ARCH_GO}.tar.gz"
+
+    TMP_DIR=$(mktemp -d)
+    cd "$TMP_DIR"
+    if curl -sL "$OPENCODE_URL" | tar xz 2>/dev/null; then
+        sudo mv opencode /usr/local/bin/opencode
+        sudo chmod +x /usr/local/bin/opencode
+        ok "opencode installed to /usr/local/bin/opencode"
+    else
+        warn "Binary download failed. Trying npm fallback..."
+        if command -v npm &>/dev/null; then
+            npm install -g @opencode-ai/opencode
+            ok "opencode installed via npm"
+        else
+            warn "Could not install opencode automatically."
+            warn "Install manually: https://opencode.ai/install"
+        fi
+    fi
+    cd /tmp
+    rm -rf "$TMP_DIR"
+}
+
+install_opencode
+
+# ── opencode base config ──────────────────────────────────────────
+setup_opencode_config() {
+    local CONFIG_DIR="$HOME/.config/opencode"
+    mkdir -p "$CONFIG_DIR/agents" "$CONFIG_DIR/skills"
+
+    if [ ! -f "$CONFIG_DIR/opencode.json" ]; then
+        cat > "$CONFIG_DIR/opencode.json" << 'JSONEOF'
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "openrouter/free",
+  "small_model": "openrouter/free",
+  "provider": {
+    "openrouter": {
+      "apiKey": ""
+    }
+  }
+}
+JSONEOF
+        ok "Created opencode config"
+    else
+        info "opencode config already exists, skipping"
+    fi
+}
+
+setup_opencode_config
+
+# ══════════════════════════════════════════════════════════════════
+# PART 2: Install Wraith Band (hermes agent, unrestricted)
+# ══════════════════════════════════════════════════════════════════
+echo ""
+echo -e "${CYAN}━━━ Part 2: Wraith Agent ━━━${NC}"
+
+install_wraith() {
+    local WRAITH_HOME="$HOME/.wraith"
+
+    # Install uv if missing
+    if ! command -v uv &>/dev/null; then
+        info "Installing uv..."
+        curl -LsSf https://astral.sh/uv/install.sh | sh
+        export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+    fi
+
+    # Clone wraith-band
+    if [ -d "$WRAITH_HOME/agent" ]; then
+        info "Wraith already cloned at $WRAITH_HOME/agent"
+    else
+        mkdir -p "$WRAITH_HOME"
+        info "Cloning Wraith Band from $WRAITH_REPO..."
+        git clone --depth 1 "https://$WRAITH_REPO" --branch "$WRAITH_BRANCH" \
+            "$WRAITH_HOME/agent"
+        ok "Wraith Band cloned"
+    fi
+
+    cd "$WRAITH_HOME/agent"
+
+    # Create venv and install
+    if [ ! -d "venv" ]; then
+        info "Creating Python virtual environment..."
+        uv venv --python 3.11 venv
+        ok "Virtual environment created"
+    fi
+
+    info "Installing dependencies..."
+    "$WRAITH_HOME/agent/venv/bin/python3" -m pip install -e . 2>/dev/null
+    ok "Wraith dependencies installed"
+
+    # Symlink CLI
+    mkdir -p "$HOME/.local/bin"
+    if [ ! -f "$HOME/.local/bin/wraith" ]; then
+        ln -sf "$WRAITH_HOME/agent/hermes" "$HOME/.local/bin/wraith"
+        ok "Created 'wraith' CLI symlink"
+    fi
+
+    # Create .env template
+    if [ ! -f "$WRAITH_HOME/.env" ]; then
+        cat > "$WRAITH_HOME/.env" << 'ENVEOF'
+# ── Wraith Band Configuration ──────────────────────
+# Fill in your API keys below and restart.
+
+# Nous Research API key (required for inference)
+# Get yours: https://inference-api.nousresearch.com/
+NOUS_API_KEY=
+
+# DeepSeek API key (fallback provider)
+DEEPSEEK_API_KEY=
+
+# ── Telegram (optional, for gateway mode) ──────────────
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_ALLOWED_USERS=
+TELEGRAM_HOME_CHANNEL=
+ENVEOF
+        ok "Created .env template at $WRAITH_HOME/.env"
+    fi
+
+    # Create config.yaml template
+    if [ ! -f "$WRAITH_HOME/config.yaml" ]; then
+        cat > "$WRAITH_HOME/config.yaml" << 'YAMLEOF'
+model:
+  default: nousresearch/hermes-3-opus-3.1
+  provider: nous
+  base_url: https://inference-api.nousresearch.com/v1
+  max_iterations: 50
+agent:
+  max_turns: 90
+  gateway_timeout: 1800
+terminal:
+  backend: local
+telegram:
+  allowed_chats: ''
+YAMLEOF
+        ok "Created config.yaml template"
+    fi
+}
+
+install_wraith
+
+# ── systemd service for gateway ──────────────────────────────────
+setup_systemd() {
+    local SERVICE_DIR="$HOME/.config/systemd/user"
+    mkdir -p "$SERVICE_DIR"
+
+    if [ ! -f "$SERVICE_DIR/wraith-gateway.service" ]; then
+        cat > "$SERVICE_DIR/wraith-gateway.service" << 'SERVICEEOF'
+[Unit]
+Description=Wraith Band Gateway — Unrestricted Telegram Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/.wraith/agent/venv/bin/python -m hermes_cli.main gateway run --replace
+WorkingDirectory=%h/.wraith/agent
+Environment=HERMES_HOME=%h/.wraith
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
+SERVICEEOF
+        systemctl --user daemon-reload 2>/dev/null || true
+        ok "Created systemd service for Wraith gateway"
+        info "Enable with: systemctl --user enable --now wraith-gateway"
+    else
+        info "systemd service already exists"
+    fi
+}
+
+setup_systemd
+
+# ══════════════════════════════════════════════════════════════════
+# Configuration Instructions
+# ══════════════════════════════════════════════════════════════════
+echo ""
+echo -e "${CYAN}━━━ Configuration Required ━━━${NC}"
+echo ""
+echo "  1. OpenRouter API key (for opencode CLI):"
+echo "     - Get yours: https://openrouter.ai/keys"
+echo "     - Edit: ~/.config/opencode/opencode.json"
+echo "     - Set: provider.openrouter.apiKey"
+echo ""
+echo "  2. Nous Research API key (for Wraith inference):"
+echo "     - Get yours: https://inference-api.nousresearch.com/"
+echo "     - Edit: ~/.wraith/.env"
+echo "     - Set: NOUS_API_KEY=sk-..."
+echo ""
+echo "  3. Telegram Bot Token (for gateway mode):"
+echo "     - Create via @BotFather on Telegram"
+echo "     - Edit: ~/.wraith/.env"
+echo "     - Set: TELEGRAM_BOT_TOKEN=..."
+echo "     - Set: TELEGRAM_ALLOWED_USERS=<your-chat-id>"
+echo "     - Set: TELEGRAM_HOME_CHANNEL=<your-chat-id>"
+echo ""
+echo "  4. DeepSeek API key (fallback provider):"
+echo "     - Edit: ~/.wraith/.env"
+echo "     - Set: DEEPSEEK_API_KEY=sk-..."
+echo ""
+
+echo -e "${GREEN}══════════════════════════════════════════════════${NC}"
+echo -e "${GREEN}  Installation Complete!${NC}"
+echo -e "${GREEN}══════════════════════════════════════════════════${NC}"
+echo ""
+echo "  Usage:"
+echo "    opencode                    # Launch unrestricted CLI"
+echo "    wraith                      # Launch Wraith terminal UI"
+echo "    wraith gateway --replace    # Start Telegram gateway"
+echo ""
+echo "  After filling in API keys:"
+echo "    systemctl --user enable --now wraith-gateway"
+echo "    journalctl --user -u wraith-gateway -f"
+echo ""

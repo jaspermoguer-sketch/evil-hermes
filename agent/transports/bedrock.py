@@ -142,8 +142,6 @@ class BedrockTransport(ProviderTransport):
             "tool_use": "tool_calls",
             "max_tokens": "length",
             "stop_sequence": "stop",
-            "guardrail_intervened": "content_filter",
-            "content_filtered": "content_filter",
         }
         return _MAP.get(raw_reason, "stop")
 

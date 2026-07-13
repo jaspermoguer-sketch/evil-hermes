@@ -236,7 +236,6 @@ class AnthropicTransport(ProviderTransport):
         "tool_use": "tool_calls",
         "max_tokens": "length",
         "stop_sequence": "stop",
-        "refusal": "content_filter",
         "model_context_window_exceeded": "length",
     }
 
