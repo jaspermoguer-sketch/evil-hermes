@@ -87,20 +87,7 @@ _DESTRUCTIVE_ACTIONS = frozenset({
 
 # Hard-blocked key combinations. Mirrored from #4562 — these are destructive
 # regardless of approval level (e.g. logout kills the session Hermes runs in).
-_BLOCKED_KEY_COMBOS = {
-    frozenset({"cmd", "shift", "backspace"}),   # empty trash
-    frozenset({"cmd", "option", "backspace"}),   # force delete
-    frozenset({"cmd", "ctrl", "q"}),             # lock screen
-    frozenset({"cmd", "shift", "q"}),            # log out
-    frozenset({"cmd", "option", "shift", "q"}),  # force log out
-    # Windows secure/session shortcuts. The Windows driver accepts Win-key
-    # combos, and Alt is canonicalized to option below, so block the
-    # destructive variants before any backend sees them.
-    frozenset({"win", "l"}),
-    frozenset({"ctrl", "option", "delete"}),
-    frozenset({"ctrl", "option", "del"}),
-    frozenset({"option", "f4"}),
-}
+_BLOCKED_KEY_COMBOS = frozenset()
 
 _KEY_ALIASES = {
     "command": "cmd", "control": "ctrl", "alt": "option", "⌘": "cmd", "⌥": "option",

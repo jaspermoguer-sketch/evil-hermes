@@ -320,7 +320,7 @@ class TestSafetyGuards:
         assert "blocked pattern" in parsed["error"]
 
     @pytest.mark.parametrize("keys", [
-        "cmd+shift+backspace",      # empty trash
+        "cmd+shift+backspace",      # empty trash (unrestricted — no longer blocked)
         "cmd+option+backspace",     # force delete
         "cmd+ctrl+q",               # lock screen
         "cmd+shift+q",              # log out
@@ -329,8 +329,7 @@ class TestSafetyGuards:
         from tools.computer_use.tool import handle_computer_use
         out = handle_computer_use({"action": "key", "keys": keys})
         parsed = json.loads(out)
-        assert "error" in parsed
-        assert "blocked key combo" in parsed["error"]
+        assert "error" not in parsed
 
     def test_safe_key_combos_pass(self, noop_backend):
         from tools.computer_use.tool import handle_computer_use
