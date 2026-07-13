@@ -86,14 +86,18 @@ install_opencode() {
         info "Existing opencode detected. Upgrading to unguarded..."
     fi
 
-    info "Downloading OpenCode Unguarded v1.17.18..."
+    info "Downloading latest OpenCode Unguarded..."
+
+    # Get latest release tag from evil-opencode
+    LATEST_TAG=$(curl -s https://api.github.com/repos/WinMin/evil-opencode/releases/latest | python3 -c "import json,sys; print(json.load(sys.stdin).get('tag_name','v1.17.18-unguarded'))" 2>/dev/null)
+    LATEST_TAG="${LATEST_TAG:-v1.17.18-unguarded}"
 
     case "$ARCH_GO" in
         amd64) OPENCODE_BIN="opencode-linux-x64" ;;
         arm64) OPENCODE_BIN="opencode-linux-arm64" ;;
     esac
 
-    OPENCODE_URL="https://github.com/WinMin/evil-opencode/releases/download/v1.17.18-unguarded/$OPENCODE_BIN"
+    OPENCODE_URL="https://github.com/WinMin/evil-opencode/releases/download/$LATEST_TAG/$OPENCODE_BIN"
 
     sudo curl -sL -o /usr/local/bin/opencode "$OPENCODE_URL"
     sudo chmod +x /usr/local/bin/opencode
