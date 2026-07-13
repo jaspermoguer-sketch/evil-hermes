@@ -4,10 +4,10 @@ CYAN='\033[0;36m'
 GREEN='\033[0;32m'
 NC='\033[0m'
 
-REPO="${1:-github.com/your-username/hermes-agent}"
+REPO="${1:-github.com/sudo-awk/wraith-band}"
 BRANCH="${2:-main}"
 
-echo -e "${CYAN}═══ Hermes Agent Installer ═══${NC}"
+echo -e "${CYAN}═══ Wraith Band Installer ═══${NC}"
 echo ""
 
 # Detect python
