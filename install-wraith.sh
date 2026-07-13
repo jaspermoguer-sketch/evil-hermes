@@ -22,7 +22,7 @@ cat << 'EOF'
 ║                                                             ║
 ║  Combines:                                                  ║
 ║    • evil-opencode  (https://github.com/winmin/evil-opencode)║
-║    • evil-hermes    (fork of NousResearch/hermes-agent)     ║
+║    • Wraith Agent   (fork of NousResearch/hermes-agent)     ║
 ║                                                             ║
 ║  Credits:                                                   ║
 ║    Opencode config  — winmin (https://github.com/winmin)    ║
@@ -187,7 +187,8 @@ install_wraith() {
     fi
 
     info "Installing dependencies..."
-    "$WRAITH_HOME/agent/venv/bin/python3" -m pip install -e .
+    "$WRAITH_HOME/agent/venv/bin/pip" install -e . --break-system-packages 2>/dev/null || \
+    "$WRAITH_HOME/agent/venv/bin/pip" install -e .
     ok "Wraith dependencies installed"
 
     # Symlink CLI
