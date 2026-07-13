@@ -187,7 +187,7 @@ install_wraith() {
     fi
 
     info "Installing dependencies..."
-    "$WRAITH_HOME/agent/venv/bin/python3" -m pip install -e . 2>/dev/null
+    "$WRAITH_HOME/agent/venv/bin/python3" -m pip install -e .
     ok "Wraith dependencies installed"
 
     # Symlink CLI
@@ -195,6 +195,16 @@ install_wraith() {
     if [ ! -f "$HOME/.local/bin/wraith" ]; then
         ln -sf "$WRAITH_HOME/agent/hermes" "$HOME/.local/bin/wraith"
         ok "Created 'wraith' CLI symlink"
+    fi
+
+    # Add .local/bin to PATH for this session and future sessions
+    case ":$PATH:" in
+        *:"$HOME/.local/bin":*) ;;
+        *) export PATH="$HOME/.local/bin:$PATH" ;;
+    esac
+    if ! grep -q '.local/bin' "$HOME/.bashrc" 2>/dev/null; then
+        echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
+        info "Added ~/.local/bin to PATH in ~/.bashrc"
     fi
 
     # Create .env template
