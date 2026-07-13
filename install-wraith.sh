@@ -185,8 +185,8 @@ install_wraith() {
     fi
 
     info "Installing dependencies..."
-    "$WRAITH_HOME/agent/venv/bin/pip" install -e . --break-system-packages 2>/dev/null || \
-    "$WRAITH_HOME/agent/venv/bin/pip" install -e .
+    uv pip install -e . --break-system-packages 2>/dev/null || \
+    uv pip install -e .
     ok "Wraith dependencies installed"
 
     # Symlink CLI
@@ -315,12 +315,14 @@ echo -e "${GREEN}═════════════════════
 echo -e "${GREEN}  Installation Complete!${NC}"
 echo -e "${GREEN}══════════════════════════════════════════════════${NC}"
 echo ""
-echo "  Usage:"
-echo "    opencode                    # Launch unrestricted CLI"
-echo "    wraith                      # Launch Wraith terminal UI"
-echo "    wraith gateway --replace    # Start Telegram gateway"
-echo ""
-echo "  After filling in API keys:"
-echo "    systemctl --user enable --now wraith-gateway"
-echo "    journalctl --user -u wraith-gateway -f"
+echo "  ┌─ What's next? ──────────────────────────────────────┐"
+echo "  │                                                     │"
+echo "  │  1. Set API keys in configs (see above)             │"
+echo "  │  2. Run: opencode     (unrestricted CLI)             │"
+echo "  │  3. Run: wraith setup (configure agent provider)     │"
+echo "  │  4. Run: wraith       (launch agent CLI)            │"
+echo "  │                                                     │"
+echo "  │  Need help?  wraith --help                          │"
+echo "  │              opencode --help                        │"
+echo "  └─────────────────────────────────────────────────────┘"
 echo ""
