@@ -185,6 +185,7 @@ install_wraith() {
     fi
 
     info "Installing dependencies..."
+    # Use uv pip (uv venv doesn't bundle pip by default)
     uv pip install -e . --break-system-packages 2>/dev/null || \
     uv pip install -e .
     ok "Wraith dependencies installed"
