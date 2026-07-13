@@ -45,9 +45,9 @@ fi
 
 # Install
 cd "$EVIL_HOME/agent"
-if [ ! -d "venv" ]; then
+if [ ! -d ".venv" ]; then
     info "Creating venv..."
-    uv venv --python 3.11 venv
+    uv venv --python 3.11 .venv
 fi
 info "Installing..."
 uv pip install -e . --break-system-packages 2>/dev/null || uv pip install -e .

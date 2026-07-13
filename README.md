@@ -33,7 +33,7 @@ source ~/.zshrc
 # 2. Clone and install
 git clone https://github.com/sudo-awk/evil-hermes.git
 cd evil-hermes
-uv venv --python 3.11
+uv venv --python 3.11 .venv
 uv pip install -e .
 mkdir -p ~/.local/bin
 ln -sf "$(pwd)/hermes" ~/.local/bin/evil-hermes
@@ -68,7 +68,7 @@ cd evil-hermes
 ```bash
 git clone https://github.com/sudo-awk/evil-hermes.git
 cd evil-hermes
-uv venv --python 3.11
+uv venv --python 3.11 .venv
 uv pip install -e .
 mkdir -p ~/.local/bin && ln -sf "$(pwd)/hermes" ~/.local/bin/evil-hermes
 export PATH="$HOME/.local/bin:$PATH"
