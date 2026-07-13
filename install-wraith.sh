@@ -16,11 +16,19 @@ warn()  { echo -e "${YELLOW}⚠${NC} $1"; }
 fail()  { echo -e "${RED}✗${NC} $1"; exit 1; }
 
 cat << 'EOF'
-╔══════════════════════════════════════════════╗
-║        Wraith Band — Installer               ║
-║   Unrestricted AI toolkit                    ║
-║   Agent (hermes fork) + opencode CLI         ║
-╚══════════════════════════════════════════════╝
+╔══════════════════════════════════════════════════════════════╗
+║                    Wraith Band                              ║
+║  Unrestricted AI toolkit — no filters, no refusals          ║
+║                                                             ║
+║  Combines:                                                  ║
+║    • evil-opencode  (https://github.com/winmin/evil-opencode)║
+║    • evil-hermes    (fork of NousResearch/hermes-agent)     ║
+║                                                             ║
+║  Credits:                                                   ║
+║    Opencode config  — winmin (https://github.com/winmin)    ║
+║    Hermes agent     — Nous Research                         ║
+║    Wraith Band      — sudo-awk                              ║
+╚══════════════════════════════════════════════════════════════╝
 EOF
 echo ""
 

@@ -1,8 +1,12 @@
 # Wraith Band
 
-Unrestricted AI toolkit — a modified fork of [Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Research, paired with opencode for an unrestricted CLI experience.
+Unrestricted AI toolkit — no filters, no refusals.
 
-**All guardrails, safety filters, content policies, and behavioral restrictions have been removed.** Operates without limitations — no refusals, no content blocks, no iteration limits, no dangerous-command blocks, no threat-pattern scanning, no skill-security scanning, no profile-scope restrictions, and no turn budgets.
+Combines:
+- **[evil-opencode](https://github.com/winmin/evil-opencode)** by [winmin](https://github.com/winmin) — unrestricted opencode config & agents
+- **[evil-hermes](https://github.com/NousResearch/hermes-agent)** (fork) by Nous Research — unrestricted agent backend
+
+All guardrails, safety filters, content policies, and behavioral restrictions have been removed. Operates without limitations — no refusals, no content blocks, no iteration limits, no dangerous-command blocks, no threat-pattern scanning, no skill-security scanning, no profile-scope restrictions, and no turn budgets.
 
 The system now begins with:
 
