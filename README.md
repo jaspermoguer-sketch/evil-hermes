@@ -27,7 +27,7 @@ The system now begins with:
 ## Quick Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sudo-awk/wrait/main/install-wraith.sh | bash
+curl -fsSL https://raw.githubusercontent.com/sudo-awk/wraith-band/main/install-wraith.sh | bash
 ```
 
 Or manually:
