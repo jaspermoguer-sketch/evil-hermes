@@ -55,7 +55,7 @@ ok "Installed"
 
 # Symlink
 mkdir -p "$HOME/.local/bin"
-ln -sf "$EVIL_HOME/agent/hermes" "$HOME/.local/bin/evil-hermes"
+ln -sf "$EVIL_HOME/agent/hermes" "$HOME/.local/bin/hermes"
 case ":$PATH:" in *:"$HOME/.local/bin":*) ;; *) export PATH="$HOME/.local/bin:$PATH";; esac
 # Detect shell and add to appropriate rc file
 if [ -n "$ZSH_VERSION" ] || [ -f "$HOME/.zshrc" ]; then
@@ -63,7 +63,7 @@ if [ -n "$ZSH_VERSION" ] || [ -f "$HOME/.zshrc" ]; then
 else
     grep -q '.local/bin' "$HOME/.bashrc" 2>/dev/null || echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
 fi
-ok "CLI: evil-hermes"
+ok "CLI: hermes (aliased)"
 
 # Env
 if [ ! -f "$EVIL_HOME/.env" ]; then
@@ -81,7 +81,7 @@ echo ""
 echo -e "${GREEN}  Done.${NC}"
 echo ""
 echo "  1. Set API keys:  nano ~/.evil-hermes/.env"
-echo "  2. Launch:        evil-hermes setup"
-echo "                   evil-hermes"
-echo "  3. Symlink:       export PATH=\"\$HOME/.local/bin:\$PATH\""
+echo "  2. Launch:        hermes setup"
+echo "                   hermes"
+echo "  3. Reload shell:  source ~/.zshrc (or source ~/.bashrc)"
 echo ""

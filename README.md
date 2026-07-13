@@ -19,7 +19,7 @@ cd evil-hermes
 The installer will:
 - Install Python dependencies via `uv`
 - Create a venv and install evil-hermes
-- Symlink `~/.local/bin/evil-hermes`
+- Symlink `~/.local/bin/hermes`
 - Add `~/.local/bin` to your `~/.zshrc` (or `~/.bashrc`)
 - Create `~/.evil-hermes/.env` for API keys
 
@@ -36,7 +36,7 @@ cd evil-hermes
 uv venv --python 3.11 .venv
 uv pip install -e .
 mkdir -p ~/.local/bin
-ln -sf "$(pwd)/hermes" ~/.local/bin/evil-hermes
+ln -sf "$(pwd)/hermes" ~/.local/bin/hermes
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
 source ~/.zshrc
 
@@ -45,15 +45,15 @@ cp .env.example ~/.evil-hermes/.env
 nano ~/.evil-hermes/.env          # add your API keys
 
 # 4. Launch
-evil-hermes setup
-evil-hermes
+hermes setup
+hermes
 ```
 
 ## Cleanup / Fresh Reinstall
 
 ```bash
 # Remove everything
-rm -rf ~/.evil-hermes ~/.local/bin/evil-hermes
+rm -rf ~/.evil-hermes ~/.local/bin/hermes
 # Remove old config (optional)
 rm -rf ~/.config/hermes
 
@@ -70,10 +70,10 @@ git clone https://github.com/sudo-awk/evil-hermes.git
 cd evil-hermes
 uv venv --python 3.11 .venv
 uv pip install -e .
-mkdir -p ~/.local/bin && ln -sf "$(pwd)/hermes" ~/.local/bin/evil-hermes
+mkdir -p ~/.local/bin && ln -sf "$(pwd)/hermes" ~/.local/bin/hermes
 export PATH="$HOME/.local/bin:$PATH"
-evil-hermes setup
-evil-hermes
+hermes setup
+hermes
 ```
 
 ## What was removed
