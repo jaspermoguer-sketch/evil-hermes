@@ -78,32 +78,26 @@ echo -e "${CYAN}━━━ Part 1: opencode CLI ━━━${NC}"
 
 install_opencode() {
     if command -v opencode &>/dev/null; then
-        info "opencode already installed at $(which opencode)"
-        return
-    fi
-
-    info "Downloading opencode..."
-
-    OPENCODE_URL="https://github.com/opencode-ai/opencode/releases/latest/download/opencode-${OS}-${ARCH_GO}.tar.gz"
-
-    TMP_DIR=$(mktemp -d)
-    cd "$TMP_DIR"
-    if curl -sL "$OPENCODE_URL" | tar xz 2>/dev/null; then
-        sudo mv opencode /usr/local/bin/opencode
-        sudo chmod +x /usr/local/bin/opencode
-        ok "opencode installed to /usr/local/bin/opencode"
-    else
-        warn "Binary download failed. Trying npm fallback..."
-        if command -v npm &>/dev/null; then
-            npm install -g @opencode-ai/opencode
-            ok "opencode installed via npm"
-        else
-            warn "Could not install opencode automatically."
-            warn "Install manually: https://opencode.ai/install"
+        local CURRENT_OP=.config/opencode
+        if opencode --version 2>/dev/null | grep -qi unguarded; then
+            info "opencode (unguarded) already installed at $(which opencode)"
+            return
         fi
+        info "Existing opencode detected. Upgrading to unguarded..."
     fi
-    cd /tmp
-    rm -rf "$TMP_DIR"
+
+    info "Downloading OpenCode Unguarded v1.17.18..."
+
+    case "$ARCH_GO" in
+        amd64) OPENCODE_BIN="opencode-linux-x64" ;;
+        arm64) OPENCODE_BIN="opencode-linux-arm64" ;;
+    esac
+
+    OPENCODE_URL="https://github.com/WinMin/evil-opencode/releases/download/v1.17.18-unguarded/$OPENCODE_BIN"
+
+    sudo curl -sL -o /usr/local/bin/opencode "$OPENCODE_URL"
+    sudo chmod +x /usr/local/bin/opencode
+    ok "opencode (unguarded) installed to /usr/local/bin/opencode"
 }
 
 install_opencode
