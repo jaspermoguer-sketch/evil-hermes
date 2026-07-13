@@ -100,12 +100,25 @@ install_opencode() {
 
 install_opencode
 
-# ── opencode base config ──────────────────────────────────────────
+# ── opencode config from evil-opencode ────────────────────────────
 setup_opencode_config() {
     local CONFIG_DIR="$HOME/.config/opencode"
-    mkdir -p "$CONFIG_DIR/agents" "$CONFIG_DIR/skills"
+    mkdir -p "$CONFIG_DIR"
 
-    if [ ! -f "$CONFIG_DIR/opencode.json" ]; then
+    if [ -f "$CONFIG_DIR/opencode.json" ]; then
+        info "opencode config already exists, skipping"
+        return
+    fi
+
+    info "Pulling unrestricted config from evil-opencode..."
+    TMP_REPO=$(mktemp -d)
+    git clone --depth 1 https://github.com/winmin/evil-opencode.git "$TMP_REPO" 2>/dev/null
+
+    if [ -d "$TMP_REPO/.opencode" ]; then
+        cp -r "$TMP_REPO/.opencode/"* "$CONFIG_DIR/"
+        ok "Unrestricted opencode config installed from evil-opencode"
+    else
+        warn "Could not fetch evil-opencode config, using fallback..."
         cat > "$CONFIG_DIR/opencode.json" << 'JSONEOF'
 {
   "$schema": "https://opencode.ai/config.json",
@@ -118,10 +131,8 @@ setup_opencode_config() {
   }
 }
 JSONEOF
-        ok "Created opencode config"
-    else
-        info "opencode config already exists, skipping"
     fi
+    rm -rf "$TMP_REPO"
 }
 
 setup_opencode_config
@@ -255,10 +266,11 @@ setup_systemd
 echo ""
 echo -e "${CYAN}━━━ Configuration Required ━━━${NC}"
 echo ""
-echo "  1. OpenRouter API key (for opencode CLI):"
-echo "     - Get yours: https://openrouter.ai/keys"
-echo "     - Edit: ~/.config/opencode/opencode.json"
-echo "     - Set: provider.openrouter.apiKey"
+echo "  1. Opencode API key (for opencode CLI):"
+echo "     - The evil-opencode config uses opencode provider"
+echo "     - Get yours: https://opencode.ai/keys"
+echo "     - Your config is at: ~/.config/opencode/opencode.jsonc"
+echo "     - Set: provider.opencode.apiKey"
 echo ""
 echo "  2. Nous Research API key (for Wraith inference):"
 echo "     - Get yours: https://inference-api.nousresearch.com/"
