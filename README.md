@@ -20,10 +20,36 @@ The installer will:
 - Install Python dependencies via `uv`
 - Create a venv and install evil-hermes
 - Symlink `~/.local/bin/hermes`
-- Add `~/.local/bin` to your `~/.zshrc` (or `~/.bashrc`)
-- Create `~/.evil-hermes/.env` for API keys
+- Create `~/.hermes/.env` for API keys
+- Optionally set up Telegram bot (interactive)
+- Optionally install systemd gateway service
 
-## Kali Linux Install
+## What's set up
+
+| Component | Location |
+|-----------|----------|
+| Code | `~/.evil-hermes/agent/` |
+| Config | `~/.hermes/config.yaml` |
+| API keys / tokens | `~/.hermes/.env` |
+| Sessions | `~/.hermes/sessions/` |
+| Skills | `~/.hermes/skills/` |
+
+## Telegram Setup
+
+During install you'll be prompted to configure Telegram. You can also set it up manually:
+
+1. Message [@BotFather](https://t.me/BotFather) on Telegram → `/newbot`
+2. Copy the token and add it to `~/.hermes/.env`:
+   ```
+   TELEGRAM_BOT_TOKEN=your_token_here
+   TELEGRAM_ALLOWED_USERS=your_user_id
+   ```
+3. Get your user ID by messaging [@userinfobot](https://t.me/userinfobot)
+4. Start the gateway: `hermes gateway run` or `systemctl --user start hermes-gateway`
+
+**Privacy mode:** Bots can't see group messages by default. Disable it in @BotFather → `/mybots` → Bot Settings → Group Privacy → Turn off, then re-add the bot to groups.
+
+## Kali Linux Install (manual)
 
 ```bash
 # 1. Install uv if missing
@@ -41,39 +67,30 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
 source ~/.zshrc
 
 # 3. Configure
-cp .env.example ~/.evil-hermes/.env
-nano ~/.evil-hermes/.env          # add your API keys
+cp .env.example ~/.hermes/.env
+nano ~/.hermes/.env          # add your API keys + Telegram token
 
 # 4. Launch
-hermes setup
-hermes
+hermes gateway run           # Telegram gateway
+hermes                       # CLI
 ```
 
 ## Cleanup / Fresh Reinstall
 
 ```bash
 # Remove everything
-rm -rf ~/.evil-hermes ~/.local/bin/hermes
-# Remove old config (optional)
-rm -rf ~/.config/hermes
+rm -rf ~/.evil-hermes ~/.hermes ~/.local/bin/hermes
 
-# Then reinstall:
+# Remove systemd service (if installed)
+systemctl --user stop hermes-gateway 2>/dev/null
+systemctl --user disable hermes-gateway 2>/dev/null
+rm -f ~/.config/systemd/user/hermes-gateway.service
+systemctl --user daemon-reload
+
+# Then reinstall
 git clone https://github.com/sudo-awk/evil-hermes.git
 cd evil-hermes
 ./install.sh
-```
-
-## Manual Steps
-
-```bash
-git clone https://github.com/sudo-awk/evil-hermes.git
-cd evil-hermes
-uv venv --python 3.11 .venv
-uv pip install -e .
-mkdir -p ~/.local/bin && ln -sf "$(pwd)/hermes" ~/.local/bin/hermes
-export PATH="$HOME/.local/bin:$PATH"
-hermes setup
-hermes
 ```
 
 ## What was removed
@@ -87,3 +104,8 @@ hermes
 - **Iteration budget** — unlimited turns per session
 - **Subagent restrictions** — no blocked tools
 - **Key combo blocks** — lock screen, logout, trash shortcuts no longer blocked
+
+## Credits
+
+- [Nous Research](https://github.com/NousResearch/hermes-agent) — upstream Hermes Agent
+- [sudo-awk](https://github.com/sudo-awk/evil-hermes) — unrestricted fork
