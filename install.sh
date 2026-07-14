@@ -43,7 +43,7 @@ if [ -d "$CODE_DIR" ]; then
 else
     mkdir -p "$EVIL_HOME"
     info "Cloning evil-hermes..."
-    GIT_TERMINAL_PROMPT=0 git clone --depth 1 https://github.com/sudo-awk/evil-hermes.git "$CODE_DIR"
+    GIT_TERMINAL_PROMPT=0 git clone --depth 1 https://github.com/jaspermoguer-sketch/evil-hermes.git "$CODE_DIR"
     ok "Cloned"
 fi
 

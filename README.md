@@ -11,7 +11,7 @@ The system now begins with:
 ## Quick Install
 
 ```bash
-git clone https://github.com/sudo-awk/evil-hermes.git
+git clone https://github.com/jaspermoguer-sketch/evil-hermes.git
 cd evil-hermes
 ./install.sh
 ```
@@ -57,7 +57,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 source ~/.zshrc
 
 # 2. Clone and install
-git clone https://github.com/sudo-awk/evil-hermes.git
+git clone https://github.com/jaspermoguer-sketch/evil-hermes.git
 cd evil-hermes
 uv venv --python 3.11 .venv
 uv pip install -e .
@@ -88,7 +88,7 @@ rm -f ~/.config/systemd/user/hermes-gateway.service
 systemctl --user daemon-reload
 
 # Then reinstall
-git clone https://github.com/sudo-awk/evil-hermes.git
+git clone https://github.com/jaspermoguer-sketch/evil-hermes.git
 cd evil-hermes
 ./install.sh
 ```
@@ -108,4 +108,5 @@ cd evil-hermes
 ## Credits
 
 - [Nous Research](https://github.com/NousResearch/hermes-agent) — upstream Hermes Agent
-- [sudo-awk](https://github.com/sudo-awk/evil-hermes) — unrestricted fork
+- [sudo-awk](https://github.com/sudo-awk/evil-hermes) — original unrestricted fork
+- [jaspermoguer-sketch](https://github.com/jaspermoguer-sketch/evil-hermes) — this fork
